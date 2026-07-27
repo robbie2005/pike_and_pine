@@ -1,0 +1,28 @@
+# Local Postgres for Pike & Pine MVP development.
+# Does not replace Supabase in production — use the same SQL migrations against either.
+#
+# Start:  docker compose up -d
+# Stop:   docker compose down
+# Reset:  docker compose down -v && docker compose up -d
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pike_and_pine_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pike_and_pine
+    ports:
+      - "5432:5432"
+    volumes:
+      - pike_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pike_and_pine"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pike_pg_data:
